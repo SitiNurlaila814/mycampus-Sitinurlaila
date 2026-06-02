@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Campus Responsive Portal - UAS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- UTILITY & RESET --- */
+        :root {
+            --primary-color: #2a5298;
+            --primary-dark: #1e3c72;
+            --accent-color: #3a7bd5;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --bg-light: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --white: #ffffff;
+            --radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* --- FULLSCREEN CONTAINER --- */
+        .app-container {
+            width: 100%;
+            min-height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- SPA PAGES MANAGEMENT --- */
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+            z-index: 1;
+            background: var(--bg-light);
+        }
+
+        .page.active {
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 2;
+        }
+
+        /* --- 1. SPLASH SCREEN --- */
+        #splash-screen {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-color) 100%);
+            color: var(--white);
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .splash-logo {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        .loader {
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            border-top: 4px solid var(--white);
+            width: 40px;
+            height: 40px;
+            animation: spin 0.8s linear infinite;
+            margin-top: 30px;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes pulse { 0%, 100% { transform: scale(0.96); opacity: 0.9; } 50% { transform: scale(1.04); opacity: 1; } }
+
+        /* --- 2. LOGIN PAGE --- */
+        #login-page {
+            background: linear-gradient(30deg, #e2e8f0, #f8fafc);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            padding: 40px;
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .login-header i {
+            font-size: 3.5rem;
+            color: var(--primary-color);
+            margin-bottom: 12px;
+        }
+
+        .login-header h2 { font-weight: 700; font-size: 26px; }
+
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 600; }
+        .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            font-size: 15px;
+            transition: var(--transition);
+            background: #f8fafc;
+        }
+        .input-group input:focus {
+            border-color: var(--primary-color);
+            background: var(--white);
+            box-shadow: 0 0 0 4px rgba(42, 82, 152, 0.15);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary-color);
+            border: none;
+            color: var(--white);
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(42, 82, 152, 0.2);
+            transition: var(--transition);
+        }
+        .btn-primary:hover { background: var(--primary-dark); }
+
+        /* --- 3. MAIN APP LAYOUT SYSTEM --- */
+        #main-app-page { display: flex; flex-direction: column; height: 100vh; }
+
+        .app-header {
+            background: var(--white);
+            padding: 18px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            width: 100%;
+        }
+
+        .brand-section { display: flex; align-items: center; gap: 12px; color: var(--primary-color); }
+        .brand-section h2 { font-size: 22px; font-weight: 700; }
+        .user-actions { display: flex; align-items: center; gap: 24px; }
+        
+        .btn-logout {
+            background: #fee2e2;
+            color: #ef4444;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-logout:hover { background: #fca5a5; }
+
+        .app-content {
+            flex: 1;
+            padding: 40px 60px;
+            overflow-y: auto;
+            background: #f1f5f9;
+        }
+
+        .sub-page {
+            display: none;
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .sub-page.show { display: block; }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- UI CARDS SYSTEM --- */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 24px;
+        }
+
+        .welcome-card {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+            color: var(--white);
+            padding: 35px;
+            border-radius: var(--radius);
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px rgba(42,82,152,0.15);
+        }
+
+        .info-card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 14px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.02);
+        }
+
+        .stat-info h3 { font-size: 24px; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
+        .stat-info p { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+        .stat-icon { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+        
+        .icon-blue { background: #eff6ff; color: var(--accent-color); }
+        .icon-green { background: #ecfdf5; color: var(--success-color); }
+        .icon-orange { background: #fffbeb; color: var(--warning-color); }
+        .icon-red { background: #fef2f2; color: var(--danger-color); }
+
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        .badge-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+        .badge-news { background: #f0fdf4; color: var(--success-color); }
+        .badge-event { background: #eff6ff; color: var(--accent-color); }
+
+        .activity-list { list-style: none; }
+        .activity-item {
+            display: flex;
+            gap: 14px;
+            padding: 14px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .activity-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .activity-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        /* --- NOTIFICATION COMPONENTS --- */
+        .notif-header-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .btn-text-action {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+        .btn-text-action:hover { color: var(--primary-dark); text-decoration: underline; }
+
+        .notif-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .notif-item {
+            background: var(--white);
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            gap: 16px;
+            position: relative;
+            transition: var(--transition);
+        }
+        .notif-item.unread {
+            border-left: 4px solid var(--accent-color);
+            background: #f8fafc;
+        }
+        .notif-item.unread::after {
+            content: '';
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+        }
+        .notif-icon-box {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .notif-details { flex: 1; }
+        .notif-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+        .notif-title { font-weight: 600; font-size: 15px; color: var(--text-main); }
+        .notif-time { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+        .notif-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+        /* --- LAYOUT GRID PROFIL --- */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .profile-avatar-box {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 24px;
+        }
+
+        .avatar-frame {
+            width: 130px;
+            height: 130px;
+            background: linear-gradient(135deg, #cbd5e1, #94a3b8);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4rem;
+            color: var(--white);
+            border: 5px solid var(--white);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .status-pill {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 6px 18px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .dev-showcase-box {
+            width: 100%;
+            margin-top: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-showcase {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        .btn-cv { background: #eff6ff; color: var(--primary-color); border: 1px solid #bfdbfe; }
+        .btn-cv:hover { background: #dbeafe; }
+        .btn-git { background: #0f172a; color: var(--white); }
+        .btn-git:hover { background: #020617; }
+
+        .info-table { width: 100%; border-collapse: collapse; }
+        .info-table tr { border-bottom: 1px solid #f1f5f9; }
+        .info-table tr:last-child { border-bottom: none; }
+        .info-table td { padding: 18px 10px; font-size: 15px; }
+        .info-table td.lbl { color: var(--text-muted); font-weight: 500; width: 30%; }
+        .info-table td.val { color: var(--text-main); font-weight: 600; text-align: right; }
+
+        /* --- NAVIGATION BAR --- */
+        .bottom-navigation {
+            background: var(--white);
+            border-top: 1px solid #e2e8f0;
+            height: 75px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            padding: 0 60px;
+            width: 100%;
+        }
+
+        .nav-tab {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 30px;
+            border-radius: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+        .nav-tab i { font-size: 18px; }
+        .nav-tab:hover { background: #f1f5f9; color: var(--text-main); }
+        .nav-tab.active { background: #eff6ff; color: var(--primary-color); font-weight: 600; }
+
+        /* --- BREAKPOINT: MOBILE FRIENDLY --- */
+        @media (max-width: 768px) {
+            .app-header { padding: 15px 20px; }
+            .brand-section h2 span { display: none; } 
+            .user-actions #user-badge { display: none; } 
+            
+            .app-content { 
+                padding: 20px 16px; 
+                padding-bottom: 85px; 
+            }
+
+            .dashboard-layout { grid-template-columns: 1fr; gap: 20px; }
+            .profile-grid { grid-template-columns: 1fr; gap: 20px; }
+            .notif-meta { flex-direction: column; align-items: flex-start; gap: 4px; }
+
+            .bottom-navigation {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                height: 65px;
+                justify-content: space-around;
+                padding: 0 10px;
+                gap: 0;
+                box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
+                z-index: 999;
+            }
+
+            .nav-tab {
+                flex-direction: column;
+                justify-content: center;
+                padding: 6px 0;
+                width: 20%;
+                height: 100%;
+                font-size: 11px;
+                gap: 4px;
+                border-radius: 0;
+            }
+            .nav-tab i { font-size: 20px; }
+            .nav-tab span { display: block; }
+            .nav-tab:hover { background: transparent; }
+            .nav-tab.active { background: transparent; color: var(--primary-color); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+
+        <div id="splash-screen" class="page active">
+            <div class="splash-logo"><i class="fas fa-university"></i></div>
+            <h1 style="font-size: 32px; font-weight: 800;">Smart Campus System</h1>
+            <p style="font-size: 16px; opacity: 0.8; margin-top: 8px;">Responsive Fullscreen SPA Portal</p>
+            <div class="loader"></div>
+        </div>
+
+        <div id="login-page" class="page">
+            <div class="login-card">
+                <div class="login-header">
+                    <i class="fas fa-user-shield"></i>
+                    <h2>Selamat Datang</h2>
+                </div>
+                <form id="login-form">
+                    <div class="input-group">
+                        <label for="username">NIM / Username</label>
+                        <input type="text" id="username" required placeholder="Masukkan Nama atau NIM">
+                    </div>
+                    <div class="input-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" required placeholder="Masukkan Password">
+                    </div>
+                    <button type="submit" class="btn-primary">Masuk Aplikasi</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="main-app-page" class="page">
+            
+            <header class="app-header">
+                <div class="brand-section">
+                    <i class="fas fa-graduation-cap fa-xl"></i>
+                    <h2>Smart Campus <span id="header-user-name" style="font-weight: 300; font-size:16px; color: var(--text-muted);">| Siti Nurlaila</span></h2>
+                </div>
+                <div class="user-actions">
+                    <span id="user-badge" style="font-weight: 600; font-size: 15px;"><i class="far fa-user-circle" style="margin-right: 8px;"></i>Mahasiswa</span>
+                    <button class="btn-logout" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Keluar</button>
+                </div>
+            </header>
+
+            <div class="app-content">
+                
+                <div id="menu-dashboard" class="sub-page show">
+                    <div class="welcome-card">
+                        <h2 id="user-greeting" style="font-size: 28px; font-weight: 700;">Halo, Siti Nurlaila!</h2>
+                        <p style="font-size: 15px; margin-top: 8px; opacity: 0.9;">Selamat datang di Layanan Portal Akademik Utama berbasis Single Page Application.</p>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <h3>3.84</h3>
+                                <p>IPK Kumulatif</p>
+                            </div>
+                            <div class="stat-icon icon-blue"><i class="fas fa-chart-line"></i></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <h3>21</h3>
+                                <p>SKS Berjalan</p>
+                            </div>
+                            <div class="stat-icon icon-green"><i class="fas fa-book-open"></i></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <h3>95.2%</h3>
+                                <p>Presensi Hadir</p>
+                            </div>
+                            <div class="stat-icon icon-orange"><i class="fas fa-user-check"></i></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <h3>Rp 0</h3>
+                                <p>Sisa Tagihan</p>
+                            </div>
+                            <div class="stat-icon icon-red"><i class="fas fa-receipt"></i></div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-layout">
+                        <div>
+                            <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 16px;"><i class="far fa-newspaper" style="margin-right: 8px; color: var(--primary-color);"></i>Pengumuman Akademik</h3>
+                            <div class="info-card">
+                                <span class="badge-tag badge-news">Berita Penting</span><br>
+                                <strong style="font-size: 16px; color: var(--primary-color);">Rancangan Sistem Responsif UAS</strong>
+                                <p style="font-size: 14px; color: var(--text-muted); margin-top: 8px; line-height: 1.6;">Aplikasi ini dikonfigurasi untuk langsung mendeteksi resolusi perangkat secara berkala. Navigasi bawah didesain tetap statis tanpa menyembunyikan menu ke dalam tombol hamburger untuk kemudahan aksesibilitas.</p>
+                            </div>
+                            <div class="info-card" style="border-left-color: var(--accent-color);">
+                                <span class="badge-tag badge-event">Agenda Kelulusan</span><br>
+                                <strong style="font-size: 16px; color: var(--primary-dark);">Pendaftaran Yudisium Gelombang II Tahun 2026</strong>
+                                <p style="font-size: 14px; color: var(--text-muted); margin-top: 8px; line-height: 1.6;">Bagi mahasiswa semester akhir yang telah menyelesaikan seluruh beban matakuliah dan bimbingan tugas akhir, pendaftaran berkas yudisium resmi dibuka hingga akhir bulan ini melalui loket Biro Akademik Pusat.</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 16px;"><i class="fas fa-bolt" style="margin-right: 8px; color: var(--warning-color);"></i>Aktivitas Terbaru</h3>
+                            <div class="card" style="padding: 20px; margin-bottom: 24px;">
+                                <ul class="activity-list">
+                                    <li class="activity-item">
+                                        <div class="activity-icon icon-green"><i class="fas fa-check"></i></div>
+                                        <div>
+                                            <p style="font-size: 13px; font-weight: 600;">Presensi Berhasil</p>
+                                            <span style="font-size: 11px; color: var(--text-muted);">Pemrograman Web Mobile • 08:05 WIB</span>
+                                        </div>
+                                    </li>
+                                    <li class="activity-item">
+                                        <div class="activity-icon icon-blue"><i class="fas fa-arrow-up-from-bracket"></i></div>
+                                        <div>
+                                            <p style="font-size: 13px; font-weight: 600;">Mengunggah Project Mandiri</p>
+                                            <span style="font-size: 11px; color: var(--text-muted);">UAS Challenge Frontend • Kemarin</span>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="menu-jadwal" class="sub-page">
+                    <div class="card">
+                        <h3 style="font-size: 18px; margin-bottom: 20px; color: var(--primary-color);"><i class="far fa-calendar-alt"></i> Jadwal Perkuliahan Aktif</h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                            <div class="info-card" style="margin-bottom:0;">
+                                <strong style="font-size: 16px;">Analisis Perancangan Sistem Informasi</strong><br>
+                                <span style="font-size: 14px; color: var(--text-muted); display:inline-block; margin-top:6px;"><i class="far fa-clock"></i> Senin, 07:30 - 10:00 | Ruang A206<br>Ricky Rohmanto, M.Kom</span>
+                            </div>
+                            <div class="info-card" style="border-left-color: var(--accent-color); margin-bottom:0;">
+                                <strong style="font-size: 16px;">KPAM</strong><br>
+                                <span style="font-size: 14px; color: var(--text-muted); display:inline-block; margin-top:6px;"><i class="far fa-clock"></i> Senin, 10:10 - 11:00 | Ruang A204<br>Encep Supriatna, S.E, S.Kom, M.M</span>
+                            </div>
+                            <div class="info-card" style="border-left-color: var(--accent-color); margin-bottom:0;">
+                                <strong style="font-size: 16px;">Sistem Informasi Akuntansi</strong><br>
+                                <span style="font-size: 14px; color: var(--text-muted); display:inline-block; margin-top:6px;"><i class="far fa-clock"></i> Selasa, 10:10 - 11:00 | Lab Kom B303<br>Dr. Nano Suryatna, S.E., Ak., M.Kom.,CPA</span>
+                            </div>
+                            <div class="info-card" style="border-left-color: var(--accent-color); margin-bottom:0;">
+                                <strong style="font-size: 16px;">Instalasi Komputer & Jaringan</strong><br>
+                                <span style="font-size: 14px; color: var(--text-muted); display:inline-block; margin-top:6px;"><i class="far fa-clock"></i> Selasa, 10:10 - 11:50 | Lab Jaringan<br>Ayi Mi'rajul Mu'minin, S.Kom, M.M</span>
+                            </div>
+                            <div class="info-card" style="border-left-color: var(--accent-color); margin-bottom:0;">
+                                <strong style="font-size: 16px;">Pemrograman Web Mobile</strong><br>
+                                <span style="font-size: 14px; color: var(--text-muted); display:inline-block; margin-top:6px;"><i class="far fa-clock"></i> Selasa, 13:30 - 16:00 | Lab Kom B302<br>Iin, M.Kom</span>
+                            </div>
+                            <div class="info-card" style="border-left-color: var(--accent-color); margin-bottom:0;">
+                                <strong style="font-size: 16px;">Manajemen Keuangan</strong><br>
+                                <span style="font-size: 14px; color: var(--text-muted); display:inline-block; margin-top:6px;"><i class="far fa-clock"></i> Kamis, 07:30 - 09:10 | Ruang B302<br>Prof. Sugiyanto, S.E., M.Sc.</span>
+                            </div>
+                            <div class="info-card" style="border-left-color: var(--accent-color); margin-bottom:0;">
+                                <strong style="font-size: 16px;">Perilaku Organisasi</strong><br>
+                                <span style="font-size: 14px; color: var(--text-muted); display:inline-block; margin-top:6px;"><i class="far fa-clock"></i> Kamis, 10:10 - 11:50 | Ruang A204 <br>Hasti Pramesti Kusnara, M.M</span>
+                            </div>
+                            <div class="info-card" style="border-left-color: var(--accent-color); margin-bottom:0;">
+                                <strong style="font-size: 16px;">Pendidikan Agama Islam</strong><br>
+                                <span style="font-size: 14px; color: var(--text-muted); display:inline-block; margin-top:6px;"><i class="far fa-clock"></i> Kamis, 13:30 - 15:10 | Ruang B306<br>Mimin Mintarsih M.Ag</span>
+                            </div>
+                            <div class="info-card" style="border-left-color: var(--accent-color); margin-bottom:0;">
+                                <strong style="font-size: 16px;">Pemrograman Web II</strong><br>
+                                <span style="font-size: 14px; color: var(--text-muted); display:inline-block; margin-top:6px;"><i class="far fa-clock"></i> Jum'at, 07:30 - 10:00 | Lab Kom B301<br>Anjas Tryana, M.M, M.Kom</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="menu-tugas" class="sub-page">
+                    <div class="card">
+                        <h3 style="font-size: 18px; margin-bottom: 16px;"><i class="fas fa-tasks"></i> Daftar Project Mandiri</h3>
+                        <div class="info-card" style="border-left-color: var(--warning-color);">
+                            <strong style="font-size: 16px;">UAS Challenge: Build Dynamic Clean Frontend</strong>
+                            <p style="font-size: 13px; color: #ef4444; font-weight: 600; margin-top: 6px;"><i class="fas fa-history"></i> Status Review: Selesai Validasi Tata Letak</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="menu-notifikasi" class="sub-page">
+                    <div class="card">
+                        <div class="notif-header-box">
+                            <h3 style="font-size: 18px; font-weight: 700; color: var(--text-main);"><i class="far fa-bell" style="color: var(--primary-color); margin-right: 8px;"></i>Pusat Pemberitahuan</h3>
+                            <button class="btn-text-action" id="mark-read-btn"><i class="fas fa-check-double"></i> Tandai Semua Dibaca</button>
+                        </div>
+                        
+                        <div class="notif-wrapper">
+                            <!-- Notif 1 -->
+                            <div class="notif-item unread">
+                                <div class="notif-icon-box icon-green"><i class="fas fa-file-invoice-dollar"></i></div>
+                                <div class="notif-details">
+                                    <div class="notif-meta">
+                                        <span class="notif-title">Sinkronisasi Nilai Berhasil</span>
+                                        <span class="notif-time">Baru Saja</span>
+                                    </div>
+                                    <p class="notif-desc">Evaluasi pengerjaan web Anda telah diverifikasi oleh dosen pengampu, <strong>Iin, M.Kom</strong>. Nilai formatif tugas akhir Anda dinyatakan valid.</p>
+                                </div>
+                            </div>
+                
+                            <!-- Notif 2 -->
+                            <div class="notif-item unread">
+                                <div class="notif-icon-box icon-blue"><i class="fas fa-graduation-cap"></i></div>
+                                <div class="notif-details">
+                                    <div class="notif-meta">
+                                        <span class="notif-title">Pembaruan Validasi UAS</span>
+                                        <span class="notif-time">1 Jam Yang Lalu</span>
+                                    </div>
+                                    <p class="notif-desc">Sistem Administrasi mendeteksi status UKT Anda <strong>Lunas</strong>. Berkas ujian digital Anda siap dicetak di menu profil.</p>
+                                </div>
+                            </div>
+                
+                            <!-- Notif 3 -->
+                            <div class="notif-item">
+                                <div class="notif-icon-box icon-orange"><i class="fas fa-bullhorn"></i></div>
+                                <div class="notif-details">
+                                    <div class="notif-meta">
+                                        <span class="notif-title">Perubahan Ruang Kuliah</span>
+                                        <span class="notif-time">Kemarin</span>
+                                    </div>
+                                    <p class="notif-desc">Mata kuliah Pemrograman Web Mobile khusus hari ini dialihkan ke Ruang Lab Komputer B302 untuk pelaksanaan sinkronisasi server lokal.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="menu-profil" class="sub-page">
+                    <div class="profile-grid">
+                        <div class="card profile-avatar-box">
+                            <div class="avatar-frame">
+                                <img src="nai.jpeg" alt="Siti Nurlaila" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                            </div>
+                            <h2 id="profile-name" style="font-size: 19px; font-weight: 700;">Siti Nurlaila</h2>
+                            <p style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">NIM: 2410219902</p>
+                            <span class="status-pill"><i class="fas fa-circle-check"></i> Status: Aktif Kuliah</span>
+                            <hr style="width: 100%; border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0;">
+                            <h4 style="font-size: 13px; font-weight: 700; align-self: flex-start; color: var(--text-main); margin-bottom: 10px;"></h4>
+                            <div class="dev-showcase-box">
+                        
+                            </div>
+                        </div>
+                
+                        <div style="display: flex; flex-direction: column; gap: 24px;">
+                            <div class="card" style="margin-bottom:0;">
+                                <h3 style="font-size: 16px; font-weight: 700; color: var(--primary-color); padding-bottom: 12px; border-bottom: 2px solid #f1f5f9; display: flex; align-items: center; gap: 8px;">
+                                    <i class="fas fa-folder-open"></i> Informasi Pokok Akademik
+                                </h3>
+                                <table class="info-table">
+                                    <tr><td class="lbl">Program Studi</td><td class="val">D3 Komputerisasi Akuntansi</td></tr>
+                                    <tr><td class="lbl">Fakultas</td><td class="val">Fakultas Komputer</td></tr>
+                                    <tr><td class="lbl">Semester </td><td class="val">4 (Empat)</td></tr>
+                                    <tr><td class="lbl">Tahun Akademik</td><td class="val">2024/2025 - Genap</td></tr>
+                                    <tr><td class="lbl">Tempat, Tanggal Lahir</td><td class="val">Bandung, 10 Oktober 2006</td></tr>
+                                    <tr><td class="lbl">Email</td><td class="val">snurlaila223@gmail.com</td></tr>
+                                    <tr><td class="lbl">Alamat Domisili</td><td class="val">Jl. Sastra Solokanjeruk, Bandung</td></tr>
+                                </table>
+                            </div>
+                
+                        </div>
+                    </div>
+                </div>
+                
+                </div>
+                
+
+            <nav class="bottom-navigation">
+                <div class="nav-tab active" data-target="menu-dashboard"><i class="fas fa-th-large"></i><span>Dashboard</span></div>
+                <div class="nav-tab" data-target="menu-jadwal"><i class="far fa-calendar-alt"></i><span>Jadwal</span></div>
+                <div class="nav-tab" data-target="menu-tugas"><i class="fas fa-tasks"></i><span>Tugas</span></div>
+                <div class="nav-tab" data-target="menu-notifikasi"><i class="far fa-bell"></i><span>Notifikasi</span></div>
+                <div class="nav-tab" data-target="menu-profil"><i class="far fa-user"></i><span>Profil</span></div>
+            </nav>
+
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Simpan referensi Halaman Utama SPA
+            const splashScreen = document.getElementById('splash-screen');
+            const loginPage = document.getElementById('login-page');
+            const mainAppPage = document.getElementById('main-app-page');
+            const loginForm = document.getElementById('login-form');
+            const logoutBtn = document.getElementById('logout-btn');
+
+            // 2. Transisi Otomatis Splash Screen -> Login Page (Durasi 2 Detik)
+            setTimeout(() => {
+                splashScreen.classList.remove('active');
+                loginPage.classList.add('active');
+            }, 2000);
+
+            // 3. Sistem Login Sederhana
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const inputUser = document.getElementById('username').value;
+                
+                // Set nama secara dinamis berdasarkan input user
+                if(inputUser.trim() !== "") {
+                    document.getElementById('header-user-name').innerText = "| " + inputUser;
+                    document.getElementById('user-greeting').innerText = "Halo, " + inputUser + "!";
+                    document.getElementById('profile-name').innerText = inputUser;
+                }
+
+                loginPage.classList.remove('active');
+                mainAppPage.classList.add('active');
+            });
+
+            // 4. Logika Keluar / Logout
+            logoutBtn.addEventListener('click', () => {
+                mainAppPage.classList.remove('active');
+                loginPage.classList.add('active');
+                loginForm.reset();
+            });
+
+            // 5. Sistem Navigasi Sub-Halaman SPA (Dashboard, Jadwal, Tugas, Notif, Profil)
+            const navTabs = document.querySelectorAll('.nav-tab');
+            const subPages = document.querySelectorAll('.sub-page');
+
+            navTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const targetId = tab.getAttribute('data-target');
+
+                    // Nonaktifkan tab & sub-page yang sedang aktif
+                    navTabs.forEach(t => t.classList.remove('active'));
+                    subPages.forEach(p => p.classList.remove('show'));
+
+                    // Aktifkan target tab & sub-page pilihan user
+                    tab.classList.add('active');
+                    const targetPage = document.getElementById(targetId);
+                    if(targetPage) {
+                        targetPage.classList.add('show');
+                    }
+                });
+            });
+
+            // Fungsi Tambahan: Menandai Semua Notifikasi Telah Dibaca
+            const markReadBtn = document.getElementById('mark-read-btn');
+            if(markReadBtn) {
+                markReadBtn.addEventListener('click', () => {
+                    document.querySelectorAll('.notif-item.unread').forEach(item => {
+                        item.classList.remove('unread');
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>
