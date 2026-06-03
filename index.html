@@ -181,6 +181,29 @@
         .brand-section h2 { font-size: 22px; font-weight: 700; }
         .user-actions { display: flex; align-items: center; gap: 24px; }
         
+        .btn-notif-top {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--text-muted);
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-notif-top:hover { color: var(--primary-color); }
+        .btn-notif-top .badge-dot {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 8px;
+            height: 8px;
+            background-color: var(--danger-color);
+            border-radius: 50%;
+        }
+
         .btn-logout {
             background: #fee2e2;
             color: #ef4444;
@@ -265,7 +288,7 @@
 
         .dashboard-layout {
             display: grid;
-            grid-template-columns: 2fr 1fr;
+            grid-template-columns: 1fr 1fr;
             gap: 24px;
         }
 
@@ -462,7 +485,7 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 12px 30px;
+            padding: 12px 24px;
             border-radius: 12px;
             color: var(--text-muted);
             font-weight: 500;
@@ -475,6 +498,16 @@
         .nav-tab:hover { background: #f1f5f9; color: var(--text-main); }
         .nav-tab.active { background: #eff6ff; color: var(--primary-color); font-weight: 600; }
 
+        /* Custom style untuk menu scan di desktop supaya tetap proporsional */
+        .nav-tab.scan-center-btn {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+        .nav-tab.scan-center-btn.active {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+        }
+
         /* --- BREAKPOINT: MOBILE FRIENDLY --- */
         @media (max-width: 768px) {
             .app-header { padding: 15px 20px; }
@@ -483,7 +516,7 @@
             
             .app-content { 
                 padding: 20px 16px; 
-                padding-bottom: 85px; 
+                padding-bottom: 95px; /* Ditambah sedikit agar konten tidak tertutup tombol floating */
             }
 
             .dashboard-layout { grid-template-columns: 1fr; gap: 20px; }
@@ -496,7 +529,7 @@
                 left: 0;
                 height: 65px;
                 justify-content: space-around;
-                padding: 0 10px;
+                padding: 0 5px;
                 gap: 0;
                 box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
                 z-index: 999;
@@ -516,6 +549,25 @@
             .nav-tab span { display: block; }
             .nav-tab:hover { background: transparent; }
             .nav-tab.active { background: transparent; color: var(--primary-color); }
+
+            /* Efek Tombol Terapung di Tengah Khusus Mobile */
+            .nav-tab.scan-center-btn {
+                background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%) !important;
+                color: var(--white) !important;
+                width: 60px;
+                height: 60px;
+                border-radius: 50% !important;
+                position: relative;
+                top: -15px; /* Naik ke atas navbar */
+                box-shadow: 0 8px 16px rgba(42, 82, 152, 0.3);
+                border: 4px solid var(--white) !important;
+                z-index: 1000;
+            }
+            .nav-tab.scan-center-btn i { font-size: 22px; }
+            .nav-tab.scan-center-btn span { display: none; } /* Sembunyikan teks di mobile agar rapi */
+            .nav-tab.scan-center-btn.active {
+                box-shadow: 0 0 0 4px rgba(42, 82, 152, 0.2), 0 8px 16px rgba(42, 82, 152, 0.4);
+            }
         }
     </style>
 </head>
@@ -555,10 +607,13 @@
             <header class="app-header">
                 <div class="brand-section">
                     <i class="fas fa-graduation-cap fa-xl"></i>
-                    <h2>Smart Campus <span id="header-user-name" style="font-weight: 300; font-size:16px; color: var(--text-muted);">| Siti Nurlaila</span></h2>
+                    <h2>Siti Nurlaila <span id="header-user-name" style="font-weight: 300; font-size:16px; color: var(--text-muted);">| Komputerisasi Akuntansi</span></h2>
                 </div>
                 <div class="user-actions">
-                    <span id="user-badge" style="font-weight: 600; font-size: 15px;"><i class="far fa-user-circle" style="margin-right: 8px;"></i>Mahasiswa</span>
+                    <button class="btn-notif-top" id="top-notif-btn" title="Pusat Notifikasi">
+                        <i class="far fa-bell"></i>
+                        <div class="badge-dot"></div>
+                    </button>
                     <button class="btn-logout" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Keluar</button>
                 </div>
             </header>
@@ -566,55 +621,30 @@
             <div class="app-content">
                 
                 <div id="menu-dashboard" class="sub-page show">
-                    <div class="welcome-card">
-                        <h2 id="user-greeting" style="font-size: 28px; font-weight: 700;">Halo, Siti Nurlaila!</h2>
-                        <p style="font-size: 15px; margin-top: 8px; opacity: 0.9;">Selamat datang di Layanan Portal Akademik Utama berbasis Single Page Application.</p>
-                    </div>
+                
 
                     <div class="stats-grid">
                         <div class="stat-card">
                             <div class="stat-info">
                                 <h3>3.84</h3>
-                                <p>IPK Kumulatif</p>
+                                <p>IPK Terbaru</p>
                             </div>
                             <div class="stat-icon icon-blue"><i class="fas fa-chart-line"></i></div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-info">
                                 <h3>21</h3>
-                                <p>SKS Berjalan</p>
+                                <p>SKS yang Diambil</p>
                             </div>
                             <div class="stat-icon icon-green"><i class="fas fa-book-open"></i></div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-info">
-                                <h3>95.2%</h3>
-                                <p>Presensi Hadir</p>
-                            </div>
-                            <div class="stat-icon icon-orange"><i class="fas fa-user-check"></i></div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-info">
-                                <h3>Rp 0</h3>
-                                <p>Sisa Tagihan</p>
-                            </div>
-                            <div class="stat-icon icon-red"><i class="fas fa-receipt"></i></div>
                         </div>
                     </div>
 
                     <div class="dashboard-layout">
                         <div>
-                            <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 16px;"><i class="far fa-newspaper" style="margin-right: 8px; color: var(--primary-color);"></i>Pengumuman Akademik</h3>
-                            <div class="info-card">
-                                <span class="badge-tag badge-news">Berita Penting</span><br>
-                                <strong style="font-size: 16px; color: var(--primary-color);">Rancangan Sistem Responsif UAS</strong>
-                                <p style="font-size: 14px; color: var(--text-muted); margin-top: 8px; line-height: 1.6;">Aplikasi ini dikonfigurasi untuk langsung mendeteksi resolusi perangkat secara berkala. Navigasi bawah didesain tetap statis tanpa menyembunyikan menu ke dalam tombol hamburger untuk kemudahan aksesibilitas.</p>
-                            </div>
-                            <div class="info-card" style="border-left-color: var(--accent-color);">
-                                <span class="badge-tag badge-event">Agenda Kelulusan</span><br>
-                                <strong style="font-size: 16px; color: var(--primary-dark);">Pendaftaran Yudisium Gelombang II Tahun 2026</strong>
-                                <p style="font-size: 14px; color: var(--text-muted); margin-top: 8px; line-height: 1.6;">Bagi mahasiswa semester akhir yang telah menyelesaikan seluruh beban matakuliah dan bimbingan tugas akhir, pendaftaran berkas yudisium resmi dibuka hingga akhir bulan ini melalui loket Biro Akademik Pusat.</p>
-                            </div>
+                            <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 16px;"><i class="far fa-calendar-alt" style="margin-right: 8px; color: var(--primary-color);"></i>Jadwal Hari Ini</h3>
+                            <div id="dashboard-schedule-container">
+                                </div>
                         </div>
 
                         <div>
@@ -685,12 +715,222 @@
                     </div>
                 </div>
 
+                <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+<!-- Load Library Html5-QRCode via CDN -->
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+<div id="menu-scan" class="sub-page">
+    <div class="card" style="text-align: center; padding: 50px 20px;">
+        <h3 style="font-size: 22px; margin-bottom: 10px; color: var(--primary-color);">
+            <i class="fas fa-qrcode"></i> Scan QR Absensi
+        </h3>
+        <p style="color: var(--text-muted); margin-bottom: 30px;">
+            Arahkan kamera perangkat Anda ke QR Code di ruang kelas untuk melakukan presensi cepat.
+        </p>
+        
+        <!-- Status Jadwal Aktif -->
+        <div id="status-jadwal" style="margin-bottom: 20px; font-weight: 600; font-size: 14px; padding: 10px; border-radius: 8px; display: inline-block;">
+            Memeriksa jadwal perkuliahan...
+        </div>
+        
+        <!-- Wadah Kamera -->
+        <div style="width: 250px; height: 250px; background: #e2e8f0; border: 4px dashed var(--primary-color); margin: 0 auto; border-radius: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative;">
+            
+            <!-- Elemen untuk menampilkan kamera -->
+            <div id="reader" style="width: 100%; height: 100%; object-fit: cover; display: none;"></div>
+            
+            <!-- Ikon Kamera Statis -->
+            <div id="placeholder-icon">
+                <i class="fas fa-camera fa-3x" style="color: var(--text-muted);"></i>
+            </div>
+        </div>
+        
+        <!-- Tombol Kontrol Kamera -->
+        <button id="btn-toggle-camera" class="btn-primary" style="max-width: 200px; margin-top: 30px; padding: 10px 20px; cursor: pointer; background-color: #64748b; opacity: 0.6; cubic-bezier(0.4, 0, 0.2, 1) translate: all 0.3s;" disabled>
+            Kamera Terkunci
+        </button>
+    </div>
+</div>
+
+<script>
+    // 1. DATA JADWAL KULIAH (Silakan sesuaikan dengan jadwal asli Anda)
+    // Angka Day (Hari): 0 = Minggu, 1 = Senin, 2 = Selasa, 3 = Rabu, 4 = Kamis, 5 = Jumat, 6 = Sabtu
+    const daftarJadwal = [
+        {
+            hari: 3, // Rabu
+            matkul: "Pemrograman Web Mobile",
+            ruang: "Lab Kom B302",
+            jamMulai: "13:30",
+            jamSelesai: "16:00"
+        },
+        {
+            hari: 4, // Kamis
+            matkul: "Komputerisasi Akuntansi II",
+            ruang: "Teori 204",
+            jamMulai: "08:00",
+            jamSelesai: "10:30"
+        }
+    ];
+
+    const html5QrCode = new Html5Qrcode("reader");
+    const btnToggleCamera = document.getElementById("btn-toggle-camera");
+    const placeholderIcon = document.getElementById("placeholder-icon");
+    const readerDiv = document.getElementById("reader");
+    const statusJadwalBox = document.getElementById("status-jadwal");
+    
+    let isCameraActive = false;
+    let jadwalAktifSaatIni = null; // Menyimpan data jadwal yang sedang berjalan jika ada
+
+    // Fungsi untuk mengubah format "HH:MM" menjadi menit sejak tengah malam agar mudah dibandingkan
+    function waktuKeMenit(waktuStr) {
+        const [jam, menit] = waktuStr.split(':').map(Number);
+        return (jam * 60) + menit;
+    }
+
+    // 2. FUNGSI CEK JADWAL OTOMATIS
+    function validasiJadwal() {
+        const sekarang = new Date();
+        const hariSekarang = sekarang.getDay(); // Mendapatkan hari (0-6)
+        
+        // Mendapatkan jam dan menit saat ini (Format HH:MM)
+        const jamSekarangStr = String(sekarang.getHours()).padStart(2, '0') + ':' + String(sekarang.getMinutes()).padStart(2, '0');
+        const menitSekarang = waktuKeMenit(jamSekarangStr);
+
+        // Cari apakah ada jadwal yang cocok dengan hari dan jam saat ini
+        jadwalAktifSaatIni = daftarJadwal.find(j => {
+            if (j.hari !== hariSekarang) return false;
+            
+            const menitMulai = waktuKeMenit(j.jamMulai);
+            const menitSelesai = waktuKeMenit(j.jamSelesai);
+            
+            // Masuk dalam rentang jam kuliah
+            return menitSekarang >= menitMulai && menitSekarang <= menitSelesai;
+        });
+
+        // Update UI berdasarkan hasil pengecekan
+        if (jadwalAktifSaatIni) {
+            statusJadwalBox.style.backgroundColor = "#dcfce7";
+            statusJadwalBox.style.color = "#16a34a";
+            statusJadwalBox.innerHTML = `<i class="fas fa-check-circle"></i> Jadwal Aktif: ${jadwalAktifSaatIni.matkul} (${jadwalAktifSaatIni.jamMulai} - ${jadwalAktifSaatIni.jamSelesai})`;
+            
+            // Aktifkan tombol kamera
+            btnToggleCamera.disabled = false;
+            btnToggleCamera.style.opacity = "1";
+            btnToggleCamera.style.backgroundColor = ""; // Mengikuti warna css utama asli (var--primary-color)
+            if (!isCameraActive) btnToggleCamera.innerText = "Aktifkan Kamera";
+        } else {
+            statusJadwalBox.style.backgroundColor = "#fee2e2";
+            statusJadwalBox.style.color = "#dc2626";
+            statusJadwalBox.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Tidak ada jadwal perkuliahan aktif saat ini.`;
+            
+            // Kunci tombol kamera
+            btnToggleCamera.disabled = true;
+            btnToggleCamera.style.opacity = "0.6";
+            btnToggleCamera.style.backgroundColor = "#64748b";
+            btnToggleCamera.innerText = "Kamera Terkunci";
+            
+            // Jika kamera sempat terbuka (misal lewat jam kuliah), paksa matikan
+            if (isCameraActive) stopCamera();
+        }
+    }
+
+    // Jalankan cek jadwal pertama kali saat halaman dimuat
+    validasiJadwal();
+    // Cek ulang setiap 30 detik secara real-time untuk memastikan akurasi waktu kelas
+    setInterval(validasiJadwal, 30000);
+
+    // 3. LOGIKA TOMBOL KAMERA
+    btnToggleCamera.addEventListener("click", function() {
+        // Cek proteksi sekali lagi saat tombol diklik demi keamanan ganda
+        validasiJadwal();
+        if (!jadwalAktifSaatIni) {
+            alert("Maaf, Anda tidak dapat mengakses kamera karena tidak ada jadwal kuliah yang berlangsung saat ini.");
+            return;
+        }
+
+        if (!isCameraActive) {
+            startCamera();
+        } else {
+            stopCamera();
+        }
+    });
+
+    function startCamera() {
+        placeholderIcon.style.display = "none";
+        readerDiv.style.display = "block";
+
+        const config = { fps: 10, qrbox: { width: 180, height: 180 } };
+
+        html5QrCode.start(
+            { facingMode: "environment" },
+            config,
+            onScanSuccess,
+            onScanFailure
+        )
+        .then(() => {
+            isCameraActive = true;
+            btnToggleCamera.innerText = "Matikan Kamera";
+            btnToggleCamera.style.backgroundColor = "#e53e3e"; 
+        })
+        .catch((err) => {
+            console.error("Gagal mengakses kamera:", err);
+            alert("Gagal mengakses kamera. Pastikan izin kamera diberikan.");
+            resetUI();
+        });
+    }
+
+    function stopCamera() {
+        html5QrCode.stop().then(() => {
+            resetUI();
+        }).catch((err) => {
+            console.error("Gagal menghentikan kamera:", err);
+        });
+    }
+
+    function resetUI() {
+        isCameraActive = false;
+        placeholderIcon.style.display = "block";
+        readerDiv.style.display = "none";
+        validasiJadwal(); // Kalkulasi ulang warna & teks tombol sesuai kondisi jadwal terbaru
+    }
+
+    // 4. HASIL UTAMA SETELAH SCAN BERHASIL
+    function onScanSuccess(decodedText, decodedResult) {
+        // Ambil data matkul yang sedang diikuti
+        const matkulSekarang = jadwalAktifSaatIni ? jadwalAktifSaatIni.matkul : "Mata Kuliah";
+        
+        alert(`Presensi Berhasil!\n\nMatakuliah: ${matkulSekarang}\nKode QR: ${decodedText}`);
+        stopCamera();
+        
+        // Contoh integrasi backend kelak:
+        // window.location.href = `/absensi/simpan?matkul=${encodeURIComponent(matkulSekarang)}&qr=${decodedText}`;
+    }
+
+    function onScanFailure(error) {
+        // Diabaikan saat pencarian frame
+    }
+</script>
                 <div id="menu-tugas" class="sub-page">
                     <div class="card">
-                        <h3 style="font-size: 18px; margin-bottom: 16px;"><i class="fas fa-tasks"></i> Daftar Project Mandiri</h3>
+                        <h3 style="font-size: 18px; margin-bottom: 20px; color: var(--primary-color);"><i class="fas fa-tasks"></i> Daftar Tugas Kuliah</h3>
+                        <div class="info-card" style="border-left-color: var(--danger-color);">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;">
+                                <div>
+                                    <strong style="font-size: 16px;">Projek Aplikasi Berbasis Web Mobile</strong><br>
+                                    <span style="font-size: 14px; color: var(--text-muted); display:inline-block; margin-top:6px;">Mata Kuliah: Pemrograman Web Mobile</span>
+                                </div>
+                                <span class="badge-tag" style="background: #fef2f2; color: var(--danger-color); margin-bottom: 0;">Sisa 2 Hari</span>
+                            </div>
+                        </div>
                         <div class="info-card" style="border-left-color: var(--warning-color);">
-                            <strong style="font-size: 16px;">UAS Challenge: Build Dynamic Clean Frontend</strong>
-                            <p style="font-size: 13px; color: #ef4444; font-weight: 600; margin-top: 6px;"><i class="fas fa-history"></i> Status Review: Selesai Validasi Tata Letak</p>
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;">
+                                <div>
+                                    <strong style="font-size: 16px;">Analisis Laporan Keuangan Perusahaan</strong><br>
+                                    <span style="font-size: 14px; color: var(--text-muted); display:inline-block; margin-top:6px;">Mata Kuliah: Sistem Informasi Akuntansi</span>
+                                </div>
+                                <span class="badge-tag" style="background: #fffbeb; color: var(--warning-color); margin-bottom: 0;">Sisa 5 Hari</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -703,7 +943,6 @@
                         </div>
                         
                         <div class="notif-wrapper">
-                            <!-- Notif 1 -->
                             <div class="notif-item unread">
                                 <div class="notif-icon-box icon-green"><i class="fas fa-file-invoice-dollar"></i></div>
                                 <div class="notif-details">
@@ -715,27 +954,14 @@
                                 </div>
                             </div>
                 
-                            <!-- Notif 2 -->
                             <div class="notif-item unread">
                                 <div class="notif-icon-box icon-blue"><i class="fas fa-graduation-cap"></i></div>
                                 <div class="notif-details">
                                     <div class="notif-meta">
-                                        <span class="notif-title">Pembaruan Validasi UAS</span>
+                                        <span class="notif-title">Pembaruan SIAKAD Selesai</span>
                                         <span class="notif-time">1 Jam Yang Lalu</span>
                                     </div>
-                                    <p class="notif-desc">Sistem Administrasi mendeteksi status UKT Anda <strong>Lunas</strong>. Berkas ujian digital Anda siap dicetak di menu profil.</p>
-                                </div>
-                            </div>
-                
-                            <!-- Notif 3 -->
-                            <div class="notif-item">
-                                <div class="notif-icon-box icon-orange"><i class="fas fa-bullhorn"></i></div>
-                                <div class="notif-details">
-                                    <div class="notif-meta">
-                                        <span class="notif-title">Perubahan Ruang Kuliah</span>
-                                        <span class="notif-time">Kemarin</span>
-                                    </div>
-                                    <p class="notif-desc">Mata kuliah Pemrograman Web Mobile khusus hari ini dialihkan ke Ruang Lab Komputer B302 untuk pelaksanaan sinkronisasi server lokal.</p>
+                                    <p class="notif-desc">Pemeliharaan server berkala sistem informasi akademik telah selesai. Seluruh modul KRS dan Transkrip Nilai kembali beroperasi penuh.</p>
                                 </div>
                             </div>
                         </div>
@@ -746,47 +972,76 @@
                     <div class="profile-grid">
                         <div class="card profile-avatar-box">
                             <div class="avatar-frame">
-                                <img src="nai.jpeg" alt="Siti Nurlaila" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                                <img src="nai.jpeg" alt="Foto Siti Nurlaila" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
                             </div>
-                            <h2 id="profile-name" style="font-size: 19px; font-weight: 700;">Siti Nurlaila</h2>
-                            <p style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">NIM: 2410219902</p>
-                            <span class="status-pill"><i class="fas fa-circle-check"></i> Status: Aktif Kuliah</span>
-                            <hr style="width: 100%; border: 0; border-top: 1px solid #e2e8f0; margin: 24px 0;">
-                            <h4 style="font-size: 13px; font-weight: 700; align-self: flex-start; color: var(--text-main); margin-bottom: 10px;"></h4>
-                            <div class="dev-showcase-box">
-                        
-                            </div>
+                            <h3 style="font-size: 20px; font-weight: 700;">Siti Nurlaila</h3>
+                            <p style="font-size: 14px; color: var(--text-muted); font-weight: 500; margin-top: 4px;">NIM. 242302023</p>
+                            <span class="status-pill"><i class="fas fa-circle fa-2xs" style="color: #10b981; margin-right: 6px;"></i>Aktif Kuliah</span>
+                            
+                    
                         </div>
+
+                        <div class="card" style="padding: 20px 30px;">
+                            <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 10px; color: var(--primary-color);"><i class="fas fa-id-card"></i> Informasi Data Mahasiswa</h3>
+                            <table class="info-table">
+                                <tr>
+                                    <td class="lbl">Program Studi</td>
+                                    <td class="val">Komputerisasi Akuntansi</td>
+                                </tr>
+                                <tr>
+                                    <td class="lbl">Jenjang Program</td>
+                                    <td class="val">Diploma Tiga (D3)</td>
+                                </tr>
+                                <tr>
+                                    <td class="lbl">Tahun Angkatan</td>
+                                    <td class="val">2024/2025 - Genap</td>
+                                </tr>
+                                <tr>
+                                    <td class="lbl">Dosen Wali</td>
+                                    <td class="val">Dr. Latifah Wulandari, S.E., M.M.</td>
+                                </tr>
+                                <tr>
+                                    <td class="lbl">Beban Studi Normal</td>
+                                    <td class="val">110 Total SKS</td>
+                                </tr>
+                                <tr><td class="lbl">Tempat, Tanggal Lahir</td>
+                                    <td class="val">Bandung, 10 Oktober 2006</td>
+                                </tr>
+                                <tr><td class="lbl">Email</td>
+                                    <td class="val">snurlaila223@gmail.com</td>
+                                </tr>
+                                <tr><td class="lbl">Alamat Domisili</td>
+                                    <td class="val">Jl. Sastra Solokanjeruk, Bandung</td>
+                                </tr>
                 
-                        <div style="display: flex; flex-direction: column; gap: 24px;">
-                            <div class="card" style="margin-bottom:0;">
-                                <h3 style="font-size: 16px; font-weight: 700; color: var(--primary-color); padding-bottom: 12px; border-bottom: 2px solid #f1f5f9; display: flex; align-items: center; gap: 8px;">
-                                    <i class="fas fa-folder-open"></i> Informasi Pokok Akademik
-                                </h3>
-                                <table class="info-table">
-                                    <tr><td class="lbl">Program Studi</td><td class="val">D3 Komputerisasi Akuntansi</td></tr>
-                                    <tr><td class="lbl">Fakultas</td><td class="val">Fakultas Komputer</td></tr>
-                                    <tr><td class="lbl">Semester </td><td class="val">4 (Empat)</td></tr>
-                                    <tr><td class="lbl">Tahun Akademik</td><td class="val">2024/2025 - Genap</td></tr>
-                                    <tr><td class="lbl">Tempat, Tanggal Lahir</td><td class="val">Bandung, 10 Oktober 2006</td></tr>
-                                    <tr><td class="lbl">Email</td><td class="val">snurlaila223@gmail.com</td></tr>
-                                    <tr><td class="lbl">Alamat Domisili</td><td class="val">Jl. Sastra Solokanjeruk, Bandung</td></tr>
-                                </table>
-                            </div>
-                
+                            </table>
                         </div>
                     </div>
                 </div>
-                
-                </div>
-                
+
+            </div>
 
             <nav class="bottom-navigation">
-                <div class="nav-tab active" data-target="menu-dashboard"><i class="fas fa-th-large"></i><span>Dashboard</span></div>
-                <div class="nav-tab" data-target="menu-jadwal"><i class="far fa-calendar-alt"></i><span>Jadwal</span></div>
-                <div class="nav-tab" data-target="menu-tugas"><i class="fas fa-tasks"></i><span>Tugas</span></div>
-                <div class="nav-tab" data-target="menu-notifikasi"><i class="far fa-bell"></i><span>Notifikasi</span></div>
-                <div class="nav-tab" data-target="menu-profil"><i class="far fa-user"></i><span>Profil</span></div>
+                <a class="nav-tab active" data-target="menu-dashboard">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a class="nav-tab" data-target="menu-jadwal">
+                    <i class="far fa-calendar-alt"></i>
+                    <span>Jadwal</span>
+                </a>
+                <a class="nav-tab scan-center-btn" data-target="menu-scan">
+                    <i class="fas fa-qrcode"></i>
+                    <span>Scan</span>
+                </a>
+                <a class="nav-tab" data-target="menu-tugas">
+                    <i class="fas fa-tasks"></i>
+                    <span>Tugas</span>
+                </a>
+                <a class="nav-tab" data-target="menu-profil">
+                    <i class="far fa-user"></i>
+                    <span>Profil</span>
+                </a>
             </nav>
 
         </div>
@@ -794,73 +1049,116 @@
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // 1. Simpan referensi Halaman Utama SPA
-            const splashScreen = document.getElementById('splash-screen');
-            const loginPage = document.getElementById('login-page');
-            const mainAppPage = document.getElementById('main-app-page');
-            const loginForm = document.getElementById('login-form');
-            const logoutBtn = document.getElementById('logout-btn');
+        // DATA KELAS JADWAL AKTIF
+        const scheduleData = [
+            { day: "Senin", title: "Analisis Perancangan Sistem Informasi", time: "07:30 - 10:00", room: "Ruang A206", lecturer: "Ricky Rohmanto, M.Kom" },
+            { day: "Senin", title: "KPAM", time: "10:10 - 11:00", room: "Ruang A204", lecturer: "Encep Supriatna, S.E, S.Kom, M.M" },
+            { day: "Selasa", title: "Sistem Informasi Akuntansi", time: "10:10 - 11:00", room: "Lab Kom B303", lecturer: "Dr. Nano Suryatna, S.E., Ak., M.Kom.,CPA" },
+            { day: "Selasa", title: "Instalasi Komputer & Jaringan", time: "10:10 - 11:50", room: "Lab Jaringan", lecturer: "Ayi Mi'rajul Mu'minin, S.Kom, M.M" },
+            { day: "Selasa", title: "Pemrograman Web Mobile", time: "13:30 - 16:00", room: "Lab Kom B302", lecturer: "Iin, M.Kom" },
+            { day: "Kamis", title: "Manajemen Keuangan", time: "07:30 - 09:10", room: "Ruang B302", lecturer: "Prof. Sugiyanto, S.E., M.Sc." },
+            { day: "Kamis", title: "Perilaku Organisasi", time: "10:10 - 11:50", room: "Ruang A204", lecturer: "Hasti Pramesti Kusnara, M.M" },
+            { day: "Kamis", title: "Pendidikan Agama Islam", time: "13:30 - 15:10", room: "Ruang B306", lecturer: "Mimin Mintarsih M.Ag" },
+            { day: "Jumat", title: "Pemrograman Web II", time: "07:30 - 10:00", room: "Lab Kom B301", lecturer: "Anjas Tryana, M.M, M.Kom" }
+        ];
 
-            // 2. Transisi Otomatis Splash Screen -> Login Page (Durasi 2 Detik)
+        // FUNGSI MENAMPILKAN JADWAL OTOMATIS BERDASARKAN HARI
+        function loadTodaySchedule() {
+            const daysInIndonesian = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+            const currentDay = daysInIndonesian[new Date().getDay()];
+            const container = document.getElementById("dashboard-schedule-container");
+            
+            let todaySchedule = scheduleData.filter(item => item.day.toLowerCase() === currentDay.toLowerCase());
+            
+            if (todaySchedule.length === 0) {
+                container.innerHTML = `
+                    <div class="card" style="padding: 20px; text-align: center; color: var(--text-muted);">
+                        <i class="fas fa-coffee fa-2x" style="margin-bottom: 10px; color: var(--accent-color);"></i>
+                        <p style="font-size: 14px; font-weight: 500;">Tidak ada jadwal perkuliahan untuk hari ${currentDay}.</p>
+                    </div>`;
+                return;
+            }
+
+            let htmlContent = "";
+            todaySchedule.forEach((item, index) => {
+                let borderStyle = index === 0 ? "" : "border-left-color: var(--accent-color);";
+                htmlContent += `
+                    <div class="info-card" style="${borderStyle}">
+                        <strong style="font-size: 16px;">${item.title}</strong><br>
+                        <span style="font-size: 14px; color: var(--text-muted); display:inline-block; margin-top:6px;">
+                            <i class="far fa-clock"></i> ${item.day}, ${item.time} | ${item.room}<br>${item.lecturer}
+                        </span>
+                    </div>`;
+            });
+            container.innerHTML = htmlContent;
+        }
+
+        // CONTROL SCREEN SYSTEM (SPLASH -> LOGIN -> APP)
+        document.addEventListener("DOMContentLoaded", () => {
+            loadTodaySchedule();
+
             setTimeout(() => {
-                splashScreen.classList.remove('active');
-                loginPage.classList.add('active');
-            }, 2000);
-
-            // 3. Sistem Login Sederhana
-            loginForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const inputUser = document.getElementById('username').value;
-                
-                // Set nama secara dinamis berdasarkan input user
-                if(inputUser.trim() !== "") {
-                    document.getElementById('header-user-name').innerText = "| " + inputUser;
-                    document.getElementById('user-greeting').innerText = "Halo, " + inputUser + "!";
-                    document.getElementById('profile-name').innerText = inputUser;
+                const splash = document.getElementById("splash-screen");
+                const loginPage = document.getElementById("login-page");
+                if(splash && loginPage) {
+                    splash.classList.remove("active");
+                    loginPage.classList.add("active");
                 }
+            }, 1500);
+        });
 
-                loginPage.classList.remove('active');
-                mainAppPage.classList.add('active');
-            });
+        // ACTION LOGIN FORM
+        document.getElementById("login-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            document.getElementById("login-page").classList.remove("active");
+            document.getElementById("main-app-page").classList.add("active");
+        });
 
-            // 4. Logika Keluar / Logout
-            logoutBtn.addEventListener('click', () => {
-                mainAppPage.classList.remove('active');
-                loginPage.classList.add('active');
-                loginForm.reset();
-            });
+        // ACTION LOGOUT BUTTON
+        document.getElementById("logout-btn").addEventListener("click", () => {
+            document.getElementById("main-app-page").classList.remove("active");
+            document.getElementById("login-page").classList.add("active");
+            document.getElementById("login-form").reset();
+        });
 
-            // 5. Sistem Navigasi Sub-Halaman SPA (Dashboard, Jadwal, Tugas, Notif, Profil)
-            const navTabs = document.querySelectorAll('.nav-tab');
-            const subPages = document.querySelectorAll('.sub-page');
+        // TABS NAVIGATION CLIENT APP ENGINE
+        const navTabs = document.querySelectorAll(".nav-tab");
+        const subPages = document.querySelectorAll(".sub-page");
+
+        function switchTab(targetId) {
+            subPages.forEach(page => page.classList.remove("show"));
+            navTabs.forEach(tab => tab.classList.remove("active"));
+
+            const targetPage = document.getElementById(targetId);
+            if (targetPage) targetPage.classList.add("show");
 
             navTabs.forEach(tab => {
-                tab.addEventListener('click', () => {
-                    const targetId = tab.getAttribute('data-target');
-
-                    // Nonaktifkan tab & sub-page yang sedang aktif
-                    navTabs.forEach(t => t.classList.remove('active'));
-                    subPages.forEach(p => p.classList.remove('show'));
-
-                    // Aktifkan target tab & sub-page pilihan user
-                    tab.classList.add('active');
-                    const targetPage = document.getElementById(targetId);
-                    if(targetPage) {
-                        targetPage.classList.add('show');
-                    }
-                });
+                if(tab.getAttribute("data-target") === targetId) {
+                    tab.classList.add("active");
+                }
             });
+        }
 
-            // Fungsi Tambahan: Menandai Semua Notifikasi Telah Dibaca
-            const markReadBtn = document.getElementById('mark-read-btn');
-            if(markReadBtn) {
-                markReadBtn.addEventListener('click', () => {
-                    document.querySelectorAll('.notif-item.unread').forEach(item => {
-                        item.classList.remove('unread');
-                    });
-                });
-            }
+        navTabs.forEach(tab => {
+            tab.addEventListener("click", (e) => {
+                e.preventDefault();
+                const targetId = tab.getAttribute("data-target");
+                switchTab(targetId);
+            });
+        });
+
+        // ACTION PINDAH NOTIFIKASI KE ATAS NAVBAR
+        document.getElementById("top-notif-btn").addEventListener("click", () => {
+            switchTab("menu-notifikasi");
+        });
+
+        // MARK READ BUTTON ACTION 
+        document.getElementById("mark-read-btn").addEventListener("click", () => {
+            document.querySelectorAll(".notif-item.unread").forEach(item => {
+                item.classList.remove("unread");
+            });
+            const dot = document.querySelector(".btn-notif-top .badge-dot");
+            if(dot) dot.style.display = "none";
         });
     </script>
 </body>
